@@ -1,0 +1,86 @@
+{
+  "kind": "build_request",
+  "title": "Fix production blank screen by enforcing a single SPA router and Next.js-style URLs",
+  "projectName": "Resume Match Dashboard",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-23",
+      "text": "Eliminate the runtime routing crash (`Uncaught Error: Invariant failed` during route discovery) by auditing the production bundle for mixed routing implementations and ensuring the app uses exactly one router implementation at runtime.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-yes"
+        ],
+        "quotes": [
+          "Yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Production build loads without a blank/black screen.",
+        "Browser console does not show `Uncaught Error: Invariant failed` or `recurseRoutes` errors during initial load.",
+        "Only one routing library is used for navigation (no mixed React Router + TanStack Router usage in code or dependency graph)."
+      ]
+    },
+    {
+      "id": "REQ-24",
+      "text": "Ensure the deployed app’s user-facing routing behavior matches the confirmed Next.js-style paths: `/login`, `/register`, `/dashboard`, `/jobs`, `/upload`, `/match`, including a safe redirect from `/` to `/dashboard` that does not rely on repeated full-page reloads and does not create an invalid/duplicated route tree.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-yes"
+        ],
+        "quotes": [
+          "Yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Navigating directly to each of `/login`, `/register`, `/dashboard`, `/jobs`, `/upload`, `/match` renders the expected page.",
+        "Visiting `/` redirects to `/dashboard` without creating an infinite redirect loop and without throwing routing invariants.",
+        "Protected areas remain protected: unauthenticated users are redirected to `/login` from protected routes."
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "text": "Keep the app boot process consistent with the non-immutable entrypoint by ensuring production uses `frontend/src/entry.tsx` (as referenced by `frontend/index.html`) and does not require `frontend/src/main.tsx` (immutable) to mount successfully.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-yes"
+        ],
+        "quotes": [
+          "Yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "`frontend/index.html` continues to load the app via `/src/entry.tsx`.",
+        "The app mounts successfully in production without relying on `InternetIdentityProvider` from the immutable `frontend/src/main.tsx`.",
+        "React Query provider is mounted only once at runtime (no nested/double providers)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not edit immutable frontend paths: `frontend/src/hooks/useInternetIdentity.ts`, `frontend/src/hooks/useInternetIdentity.tsx`, `frontend/src/hooks/useActor.ts`, `frontend/src/main.tsx`, `frontend/src/components/ui/*`.",
+    "Use English for any user-facing text.",
+    "Do not remove or break external API integration to `https://ai-resume-screener-gr9g.onrender.com` (JWT auth, jobs, resume upload, match)."
+  ],
+  "nonGoals": [
+    "Adding new product features beyond fixing routing/boot issues.",
+    "Migrating the project to a real Next.js runtime (the app must remain an Internet Computer-compatible React SPA).",
+    "Changing backend canister behavior (no backend changes required for this fix)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

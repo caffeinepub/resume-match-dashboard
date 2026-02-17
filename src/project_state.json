@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 11,
+  "summary": "Production-grade Next.js 14 (App Router) frontend for an AI-powered Resume Matching SaaS dashboard with JWT auth, protected routes, resume upload, jobs management, and resume-job matching (with explanations), using Tailwind (dark default), Axios, and clean modular architecture.",
+  "architectural_notes": [
+    "Tech stack: Next.js 14 App Router + TypeScript + Tailwind CSS (dark theme default) + Axios + Context API for auth.",
+    "API base URL: https://ai-resume-screener-gr9g.onrender.com",
+    "JWT auth via Authorization: Bearer <token>; store token in localStorage; auto-fetch current user from GET /users/me on app load.",
+    "Use Axios interceptor to automatically attach JWT token to requests.",
+    "Required app structure includes app/(login|register|dashboard|jobs|resumes|match) routes plus modular components/ (layout/jobs/match/ui), context/AuthContext.tsx, lib/api.ts and lib/auth.ts.",
+    "Avoid business logic inside UI components; create reusable cards/forms; no single-file massive pages; enforce clean component architecture.",
+    "If production shows a blank page, check for early runtime errors caused by wrapping the app in an unexpected provider (e.g., InternetIdentityProvider). Ensure the root entry renders only the expected app providers and <App />.",
+    "Production blank/black screen root cause identified: React Router throws `Uncaught Error: Invariant failed` in `recurseRoutes`, indicating broken/invalid route configuration likely due to framework/build mismatch (React+Vite router attempting to process leftover Next.js route structure).",
+    "User decision: restore/keep the Next.js version in production (option 2) rather than the React+Vite version.",
+    "User confirmed the routing structure should match Next.js App Router URLs exactly: /login, /register, /dashboard, /jobs, /upload, /match."
+  ],
+  "known_issues": [
+    "Production deployment shows a blank/white page; likely caused by an early runtime error from InternetIdentityProvider being included in main.tsx even though the app does not use/expect it.",
+    "Frontend production still renders blank/black screen with console error `Uncaught Error: Invariant failed` (React Router `recurseRoutes`), likely due to route configuration/framework mismatch in the deployed build; user chose to restore Next.js build.",
+    "Build/deployment previously failed with a technical error; user requested a retry and to ensure backend connection is included."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-implement-jwt-authentication-with-register-login-flows-against-the-external-api-at-https-ai-resume-screener-gr9g-onrender-com-including-token-persistence-in-localstorage-automatic-fetching-of-get-users-me-on-app-load-and-a-logout-action-that-clears-auth-state-and-redirects-to-the-login-route",
+      "title": "Implement JWT authentication with register/login flows against the external API at https://ai-resume-screener-gr9g.onrender.com, including token persistence in localStorage, automatic fetching of GET /users/me on app load, and a logout action that clears auth state and redirects to the login route.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-an-authentication-context-provider-context-api-that-exposes-auth-status-current-user-email-at-minimum-login-register-actions-and-logout-and-ensure-business-logic-api-calls-token-parsing-error-normalization-lives-in-dedicated-modules-under-lib-rather-than-inside-ui-components",
+      "title": "Create an authentication context provider (Context API) that exposes: auth status, current user (email at minimum), login/register actions, and logout, and ensure business logic (API calls, token parsing, error normalization) lives in dedicated modules under lib/ rather than inside UI components.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-axios-api-client-module-that-uses-the-provided-base-url-https-ai-resume-screener-gr9g-onrender-com-and-an-axios-interceptor-to-automatically-attach-the-jwt-as-authorization-bearer-token-on-authenticated-requests-centralize-error-handling-to-produce-user-friendly-messages-for-toasts",
+      "title": "Add an Axios API client module that uses the provided Base URL (https://ai-resume-screener-gr9g.onrender.com) and an Axios interceptor to automatically attach the JWT as Authorization: Bearer <token> on authenticated requests; centralize error handling to produce user-friendly messages for toasts.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-protected-routing-so-unauthenticated-users-are-redirected-to-login-when-attempting-to-access-dashboard-areas-dashboard-jobs-upload-resume-match",
+      "title": "Implement protected routing so unauthenticated users are redirected to /login when attempting to access dashboard areas (Dashboard, Jobs, Upload Resume, Match).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-production-grade-saas-dashboard-shell-with-a-responsive-sidebar-and-topbar-sidebar-items-dashboard-jobs-upload-resume-match-logout-topbar-must-show-the-logged-in-user-email-provide-a-protected-layout-wrapper-that-applies-dark-theme-by-default-and-consistent-spacing-typography",
+      "title": "Build a production-grade SaaS dashboard shell with a responsive sidebar and topbar: Sidebar items = Dashboard, Jobs, Upload Resume, Match, Logout; topbar must show the logged-in user email; provide a protected layout wrapper that applies dark theme by default and consistent spacing/typography.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-the-resume-upload-page-that-allows-selecting-a-pdf-or-text-file-and-uploads-it-via-multipart-form-data-to-post-resumes-upload-with-loading-state-disabled-controls-during-upload-and-success-error-feedback-include-an-optional-preview-modal-after-upload-if-the-api-response-includes-previewable-text-metadata",
+      "title": "Create the Resume Upload page that allows selecting a PDF or text file and uploads it via multipart/form-data to POST /resumes/upload with loading state, disabled controls during upload, and success/error feedback; include an optional preview modal after upload if the API response includes previewable text/metadata.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-the-jobs-page-with-1-a-create-job-form-title-description-skills-comma-separated-that-posts-to-jobs-and-2-a-jobs-list-that-fetches-from-get-jobs-and-displays-jobs-in-a-card-layout-showing-title-skills-and-created-date",
+      "title": "Create the Jobs page with (1) a Create Job form (Title, Description, Skills comma-separated) that POSTs to /jobs/ and (2) a Jobs list that fetches from GET /jobs/ and displays jobs in a card layout showing Title, Skills, and Created date.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-the-matching-page-that-1-fetches-jobs-for-a-dropdown-selector-from-get-jobs-2-triggers-matching-via-get-jobs-job-id-match-with-explanation-and-3-displays-results-sorted-by-score-with-an-animated-progress-bar-score-badge-top-medium-low-based-on-thresholds-and-explanation-text-in-hoverable-cards",
+      "title": "Create the Matching page that (1) fetches jobs for a dropdown selector from GET /jobs/, (2) triggers matching via GET /jobs/{job_id}/match-with-explanation, and (3) displays results sorted by score with an animated progress bar, score badge (Top/Medium/Low based on thresholds), and explanation text in hoverable cards.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-ux-polish-across-the-app-loading-spinners-disabled-buttons-during-api-calls-toast-notifications-for-success-error-smooth-transitions-mobile-responsive-layout-and-consistent-non-default-styling-no-raw-browser-form-controls",
+      "title": "Add UX polish across the app: loading spinners, disabled buttons during API calls, toast notifications for success/error, smooth transitions, mobile responsive layout, and consistent non-default styling (no “raw” browser form controls).",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-clean-modular-frontend-architecture-react-typescript-tailwind-react-query-that-mirrors-the-user-requested-grouping-as-closely-as-possible-within-this-project-routes-pages-components-layout-components-jobs-components-match-components-ui-context-lib-ensure-no-single-file-mega-components-and-keep-forms-cards-as-reusable-components",
+      "title": "Implement a clean, modular frontend architecture (React + TypeScript + Tailwind + React Query) that mirrors the user-requested grouping as closely as possible within this project (routes/pages, components/layout, components/jobs, components/match, components/ui, context, lib). Ensure no single-file mega-components and keep forms/cards as reusable components.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-project-deliverables-example-environment-configuration-env-for-setting-the-api-base-url-and-documentation-covering-installation-steps-run-instructions-and-deployment-guidance-appropriate-for-an-internet-computer-hosted-react-app-and-explicitly-document-that-vercel-next-js-deployment-is-not-supported-in-this-environment",
+      "title": "Provide project deliverables: example environment configuration (.env) for setting the API base URL, and documentation covering installation steps, run instructions, and deployment guidance appropriate for an Internet Computer-hosted React app (and explicitly document that Vercel/Next.js deployment is not supported in this environment).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-define-and-apply-a-cohesive-dark-modern-saas-visual-theme-not-blue-purple-with-consistent-colors-typography-spacing-and-component-states-hover-focus-disabled-across-all-pages",
+      "title": "Define and apply a cohesive dark, modern SaaS visual theme (not blue/purple) with consistent colors, typography, spacing, and component states (hover/focus/disabled) across all pages.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-stop-the-production-blank-page-crash-by-bypassing-the-immutable-frontend-src-main-tsx-entrypoint-which-wraps-the-app-in-internetidentityprovider-and-instead-boot-the-app-from-a-new-non-immutable-entry-file-that-renders-the-existing-app-component",
+      "title": "Stop the production blank-page crash by bypassing the immutable `frontend/src/main.tsx` entrypoint (which wraps the app in `InternetIdentityProvider`) and instead boot the app from a new non-immutable entry file that renders the existing `App` component.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-react-query-provider-is-only-mounted-once-at-runtime-after-switching-the-entrypoint-so-the-app-does-not-have-nested-double-queryclientprovider-instances",
+      "title": "Ensure the React Query provider is only mounted once at runtime after switching the entrypoint, so the app does not have nested/double `QueryClientProvider` instances.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-minimal-user-facing-startup-error-fallback-so-that-if-the-app-throws-during-initial-render-in-production-users-see-an-english-error-message-with-a-suggestion-to-refresh-instead-of-a-blank-page",
+      "title": "Add a minimal, user-facing startup error fallback so that if the app throws during initial render in production, users see an English error message with a suggestion to refresh, instead of a blank page.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-resolve-the-production-blank-black-screen-caused-by-the-runtime-error-uncaught-error-invariant-failed-during-route-discovery-by-auditing-and-fixing-the-frontend-routing-setup-so-the-app-can-mount-successfully-in-production",
+      "title": "Resolve the production blank/black screen caused by the runtime error `Uncaught Error: Invariant failed` during route discovery, by auditing and fixing the frontend routing setup so the app can mount successfully in production.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-validate-a-single-consistent-router-implementation-for-the-spa-and-remove-avoid-any-mixed-or-conflicting-router-configurations-that-could-cause-recurseroutes-invariant-errors-at-runtime-e-g-multiple-routing-libraries-mounted-simultaneously-or-invalid-duplicated-route-definitions",
+      "title": "Implement/validate a single, consistent router implementation for the SPA and remove/avoid any mixed or conflicting router configurations that could cause `recurseRoutes`/invariant errors at runtime (e.g., multiple routing libraries mounted simultaneously or invalid/duplicated route definitions).",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-honor-the-user-s-selection-to-restore-the-next-js-version-by-ensuring-the-deployed-app-s-user-facing-routing-behavior-matches-the-expected-next-js-style-urls-e-g-login-register-dashboard-jobs-upload-match-while-still-running-as-an-internet-computer-compatible-react-spa",
+      "title": "Honor the user’s selection to restore the “Next.js version” by ensuring the deployed app’s user-facing routing behavior matches the expected Next.js-style URLs (e.g., /login, /register, /dashboard, /jobs, /upload, /match) while still running as an Internet Computer-compatible React SPA.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-the-missing-frontend-internet-computer-backend-connection-modules-required-by-frontend-src-hooks-useactor-ts-i-e-the-imports-backend-and-config-must-exist-so-the-react-app-can-create-an-authenticated-or-anonymous-actor-and-communicate-with-the-motoko-backend-canister",
+      "title": "Add the missing frontend Internet Computer backend connection modules required by `frontend/src/hooks/useActor.ts` (i.e., the imports `../backend` and `../config` must exist), so the React app can create an authenticated or anonymous actor and communicate with the Motoko backend canister.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-small-user-visible-connectivity-check-in-the-dashboard-ui-that-verifies-the-frontend-can-reach-the-motoko-backend-canister-via-useactor-and-shows-a-clear-english-status-e-g-backend-connected-backend-unreachable",
+      "title": "Add a small, user-visible connectivity check in the dashboard UI that verifies the frontend can reach the Motoko backend canister (via `useActor`) and shows a clear English status (e.g., “Backend connected” / “Backend unreachable”).",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-existing-external-api-connection-remains-configured-and-documented-via-vite-api-base-url-defaulting-to-https-ai-resume-screener-gr9g-onrender-com-so-jwt-auth-jobs-resume-upload-and-matching-continue-to-call-the-external-api-as-currently-implemented",
+      "title": "Ensure the existing external API connection remains configured and documented via `VITE_API_BASE_URL` (defaulting to `https://ai-resume-screener-gr9g.onrender.com`) so JWT auth, jobs, resume upload, and matching continue to call the external API as currently implemented.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-eliminate-the-runtime-routing-crash-uncaught-error-invariant-failed-during-route-discovery-by-auditing-the-production-bundle-for-mixed-routing-implementations-and-ensuring-the-app-uses-exactly-one-router-implementation-at-runtime",
+      "title": "Eliminate the runtime routing crash (`Uncaught Error: Invariant failed` during route discovery) by auditing the production bundle for mixed routing implementations and ensuring the app uses exactly one router implementation at runtime.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-deployed-app-s-user-facing-routing-behavior-matches-the-confirmed-next-js-style-paths-login-register-dashboard-jobs-upload-match-including-a-safe-redirect-from-to-dashboard-that-does-not-rely-on-repeated-full-page-reloads-and-does-not-create-an-invalid-duplicated-route-tree",
+      "title": "Ensure the deployed app’s user-facing routing behavior matches the confirmed Next.js-style paths: `/login`, `/register`, `/dashboard`, `/jobs`, `/upload`, `/match`, including a safe redirect from `/` to `/dashboard` that does not rely on repeated full-page reloads and does not create an invalid/duplicated route tree.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Implement JWT authentication system (register/login, AuthContext, localStorage token, auto-fetch /users/me, protected routes, logout, show user email)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Create protected SaaS dashboard layout (sidebar + topbar, responsive, dark modern theme)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Build Resume Upload page (PDF/text upload via multipart/form-data with loading + success/error feedback and optional preview modal)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Build Jobs page (create job form and list jobs in card layout with title/skills/created date)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Build Matching page (select job, call match-with-explanation, sort by score, animated progress bar, badges, explanation text, hoverable result cards)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Add UX polish (spinners, disabled buttons during calls, toast notifications, smooth transitions, mobile responsiveness)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Set up scalable frontend architecture (folder structure, reusable components, Axios interceptor attaching JWT, separate lib/api and auth utilities, strong TS types, error handling)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Provide project deliverables (full file tree, example .env.local, install/run instructions, and Vercel deployment instructions)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Ensure backend API connection is configured in the build (set API base URL/env wiring and verify frontend can reach the existing backend endpoints)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Implement a minimal Motoko backend canister API (in `backend/main.mo`) that the frontend can connect to, including at least a `health`-style query that returns a simple English status string and a `whoami`-style method that returns the caller principal as text.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Keep the app boot process consistent with the non-immutable entrypoint by ensuring production uses `frontend/src/entry.tsx` (as referenced by `frontend/index.html`) and does not require `frontend/src/main.tsx` (immutable) to mount successfully.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Resume Match Dashboard",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

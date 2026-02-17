@@ -1,0 +1,45 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T06:54:47.050Z",
+  "summary": "Diff updates several UI components and introduces a TanStack Router-based AppRouter with protected routes and a / -> /dashboard redirect. However, there is no diff evidence addressing the production entrypoint requirement (entry.tsx vs main.tsx) or ensuring React Query is mounted only once. Also, the requirement to ensure only one routing library is used at runtime cannot be fully verified from the provided changes.",
+  "missing_requirements": [
+    {
+      "id": "REQ-23",
+      "requirement": "Ensure the app uses exactly one router implementation at runtime (no mixed React Router + TanStack Router usage in code or dependency graph) to eliminate the routing invariant crash.",
+      "reason": "The diff shows TanStack Router being used, but provides no evidence that React Router usage/dependencies were removed or that the dependency graph no longer includes both routers. The acceptance criterion explicitly includes the dependency graph, which is not shown.",
+      "evidence": [
+        "frontend/src/routes/AppRouter.tsx",
+        "frontend/src/components/layout/SidebarNav.tsx"
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "requirement": "Keep boot process consistent with frontend/src/entry.tsx (as referenced by frontend/index.html) and ensure production does not rely on immutable frontend/src/main.tsx; mount successfully without relying on InternetIdentityProvider from main.tsx; ensure React Query provider is mounted only once.",
+      "reason": "No changes are shown for frontend/index.html, frontend/src/entry.tsx, or any bootstrapping/provider composition. There is also no diff evidence about React Query provider mounting (single vs nested) or removal of reliance on main.tsx.",
+      "evidence": [
+        "frontend/src/routes/AppRouter.tsx",
+        "frontend-file-summaries.txt"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Replace Axios with a fetch-based API client and adjust API wrappers accordingly.",
+      "reason": "The BuildRequest focuses on routing/boot issues and explicitly lists non-goals as adding new product features; replacing the HTTP client library is not requested and is unrelated to enforcing a single SPA router or entrypoint mounting behavior.",
+      "evidence": [
+        "frontend-file-summaries.txt"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "frontend-file-summaries.txt",
+    "frontend/src/components/layout/SidebarNav.tsx",
+    "frontend/src/pages/auth/LoginPage.tsx",
+    "frontend/src/pages/auth/RegisterPage.tsx",
+    "frontend/src/routes/AppRouter.tsx",
+    "frontend/src/routes/ProtectedRoute.tsx",
+    "project_state.json"
+  ]
+}

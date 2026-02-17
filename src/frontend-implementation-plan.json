@@ -1,0 +1,95 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Resume Match Dashboard — Stabilize SPA routing and boot via single TanStack Router + entry.tsx",
+  "requirements": [
+    {
+      "id": "REQ-23",
+      "summary": "Remove mixed/duplicate routing runtime behavior by standardizing on a single TanStack Router runtime and eliminating any legacy router wiring that can trigger invariant crashes in production bundles.",
+      "acceptanceCriteria": [
+        "Production build loads without a blank/black screen.",
+        "Browser console does not show `Uncaught Error: Invariant failed` or `recurseRoutes` errors during initial load.",
+        "Only one routing library is used for navigation (no mixed React Router + TanStack Router usage in code or dependency graph)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/routes/AppRouter.tsx",
+          "operation": "modify",
+          "description": "Harden router initialization to ensure exactly one TanStack Router instance is created and used at runtime; remove any patterns that can accidentally construct duplicated/invalid route trees in production (e.g., index route definitions that conflict with parent paths)."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Ensure the app mounts a single routing provider (TanStack Router only) and does not wrap/compose any additional router providers; keep provider order stable to avoid production-only mounting differences."
+        },
+        {
+          "path": "frontend/src/components/layout/SidebarNav.tsx",
+          "operation": "modify",
+          "description": "Verify navigation uses TanStack Router links only and remove/avoid any alternate router link/navigation usage that could pull multiple routers into the dependency graph."
+        },
+        {
+          "path": "frontend/src/pages/auth/LoginPage.tsx",
+          "operation": "modify",
+          "description": "Confirm login navigation uses TanStack Router navigation APIs only and does not import or rely on any other routing library during build/runtime."
+        },
+        {
+          "path": "frontend/src/pages/auth/RegisterPage.tsx",
+          "operation": "modify",
+          "description": "Confirm registration navigation uses TanStack Router navigation APIs only and does not import or rely on any other routing library during build/runtime."
+        }
+      ]
+    },
+    {
+      "id": "REQ-24",
+      "summary": "Align SPA routes to Next.js-style paths and implement safe in-app redirects/guards for / and protected routes without full-page reloads or route-tree duplication.",
+      "acceptanceCriteria": [
+        "Navigating directly to each of `/login`, `/register`, `/dashboard`, `/jobs`, `/upload`, `/match` renders the expected page.",
+        "Visiting `/` redirects to `/dashboard` without creating an infinite redirect loop and without throwing routing invariants.",
+        "Protected areas remain protected: unauthenticated users are redirected to `/login` from protected routes."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/routes/AppRouter.tsx",
+          "operation": "modify",
+          "description": "Ensure the route table exactly matches `/login`, `/register`, `/dashboard`, `/jobs`, `/upload`, `/match`, and implement `/` -> `/dashboard` as an in-router redirect (no window.location and no repeated reloads)."
+        },
+        {
+          "path": "frontend/src/routes/ProtectedRoute.tsx",
+          "operation": "modify",
+          "description": "Replace full-page reload redirects with TanStack Router navigation (redirect unauthenticated users to `/login` in-app) while preserving the existing loading spinner behavior."
+        },
+        {
+          "path": "frontend/src/components/layout/SidebarNav.tsx",
+          "operation": "modify",
+          "description": "Verify sidebar destinations remain the canonical Next.js-style paths and that navigation remains in-app (no hard reload links)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "summary": "Keep production boot consistent with frontend/src/entry.tsx and prevent reliance on immutable main.tsx providers; ensure React Query provider is mounted only once.",
+      "acceptanceCriteria": [
+        "`frontend/index.html` continues to load the app via `/src/entry.tsx`.",
+        "The app mounts successfully in production without relying on `InternetIdentityProvider` from the immutable `frontend/src/main.tsx`.",
+        "React Query provider is mounted only once at runtime (no nested/double providers)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/index.html",
+          "operation": "modify",
+          "description": "Confirm the only script entry used for mounting is `/src/entry.tsx` and keep the document boot wiring stable for production."
+        },
+        {
+          "path": "frontend/src/entry.tsx",
+          "operation": "modify",
+          "description": "Keep the mount path stable and ensure runtime boot does not depend on any providers defined in the immutable `frontend/src/main.tsx`; avoid introducing any duplicate React Query provider mounting here."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Ensure React Query is provided exactly once (single QueryClientProvider) and that no Internet Identity provider is required for successful mounting; keep external API integration intact."
+        }
+      ]
+    }
+  ]
+}

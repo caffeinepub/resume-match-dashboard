@@ -1,0 +1,46 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-eliminate-the-runtime-routing-crash-uncaught-error-invariant-failed-during-route-discovery-by-auditing-the-production-bundle-for-mixed-routing-implementations-and-ensuring-the-app-uses-exactly-one-router-implementation-at-runtime",
+      "featureTitle": "Eliminate the runtime routing crash (`Uncaught Error: Invariant failed` during route discovery) by auditing the production bundle for mixed routing implementations and ensuring the app uses exactly one router implementation at runtime.",
+      "files": [
+        "frontend/src/components/layout/SidebarNav.tsx",
+        "frontend/src/pages/auth/LoginPage.tsx",
+        "frontend/src/pages/auth/RegisterPage.tsx",
+        "frontend/src/routes/AppRouter.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-23"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-ensure-the-deployed-app-s-user-facing-routing-behavior-matches-the-confirmed-next-js-style-paths-login-register-dashboard-jobs-upload-match-including-a-safe-redirect-from-to-dashboard-that-does-not-rely-on-repeated-full-page-reloads-and-does-not-create-an-invalid-duplicated-route-tree",
+      "featureTitle": "Ensure the deployed app’s user-facing routing behavior matches the confirmed Next.js-style paths: `/login`, `/register`, `/dashboard`, `/jobs`, `/upload`, `/match`, including a safe redirect from `/` to `/dashboard` that does not rely on repeated full-page reloads and does not create an invalid/duplicated route tree.",
+      "files": [
+        "frontend/src/components/layout/SidebarNav.tsx",
+        "frontend/src/routes/AppRouter.tsx",
+        "frontend/src/routes/ProtectedRoute.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-24"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
